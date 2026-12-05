@@ -1,0 +1,52 @@
+.cool-emoji-wrapper {
+  display: inline-block;
+  transform-origin: center bottom;
+}
+
+/* Laid-back rhythmic head bob & slight tilt */
+.animate-cool {
+  animation: coolBob 1.8s infinite ease-in-out;
+}
+
+/* Subtle sunglasses bounce on the nod */
+.animate-cool .cool-shades {
+  animation: shadesBounce 1.8s infinite ease-in-out;
+}
+
+/* Sweeping light reflection across lenses */
+.animate-cool .lens-glint {
+  animation: lensShine 2.6s infinite ease-in-out;
+}
+
+@keyframes coolBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0) rotate(3deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+}
+
+@keyframes shadesBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25%, 75% {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes lensShine {
+  0%, 55% {
+    transform: translateX(-15px) skewX(-25deg);
+  }
+  85%, 100% {
+    transform: translateX(65px) skewX(-25deg);
+  }
+}
