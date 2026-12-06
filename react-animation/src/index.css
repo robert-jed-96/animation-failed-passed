@@ -1,76 +1,94 @@
-/* Full-screen dark background matching your screenshots */
 * {
- font-family: "Fredoka", Arial, Helvetica, sans-serif;
+  font-family: "Fredoka", sans-serif;
 }
 
+/* Base container matching your dark background */
 .game-container {
   min-height: 100vh;
-  background-color: #111317;
+  background-color: #121417;
   color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  position: relative;
   user-select: none;
   overflow: hidden;
 }
 
-.title {
-  color: #f5b915;
-  font-size: 2rem;
-  margin-bottom: 24px;
-  text-align: center;
+/* Top Score & Level Bar */
+.hud {
+  position: absolute;
+  top: 24px;
+  display: flex;
+  gap: 32px;
+  font-size: 1.1rem;
+  background: #1c1f24;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid #2e323b;
 }
 
-.button-group {
+.score-badge {
+  color: #ffc82c;
+}
+
+/* Title matching your screenshot */
+.title {
+  color: #ffc82c;
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 28px;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(255, 200, 44, 0.25);
+}
+
+/* Difficulty Button Stack */
+.button-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
 }
 
-/* Glowing Gold Pill Buttons */
-.gold-btn {
-  background: linear-gradient(180deg, #ffd23f 0%, #f5a600 100%);
-  color: #111317;
+/* Glowing Yellow Pill Buttons */
+.glow-btn {
+  width: 150px;
+  padding: 12px 24px;
+  font-size: 1rem;
   font-weight: 700;
-  font-size: 0.95rem;
+  color: #121417;
+  background: linear-gradient(180deg, #ffd54f 0%, #ffb300 100%);
   border: none;
   border-radius: 999px;
-  padding: 10px 36px;
-  min-width: 140px;
   cursor: pointer;
-  box-shadow: 0 0 15px rgba(245, 185, 21, 0.45);
+  box-shadow: 0 4px 18px rgba(255, 193, 7, 0.45);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.gold-btn:hover {
-  transform: scale(1.07);
-  box-shadow: 0 0 24px rgba(245, 185, 21, 0.8);
+.glow-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 24px rgba(255, 193, 7, 0.7);
 }
 
-.gold-btn:active {
-  transform: scale(0.95);
+.glow-btn:active {
+  transform: translateY(1px) scale(0.98);
 }
 
+.go-back-btn {
+  margin-top: 24px;
+}
+
+/* Play Screen & Main Click Box */
 .play-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
 }
 
-.level-badge {
-  color: #9ca3af;
-  font-size: 0.9rem;
-  margin: 0;
-}
-
-/* Reaction Box States */
 .reaction-box {
-  width: 340px;
-  height: 210px;
-  font-family: Arial, Helvetica, sans-serif;
+  width: 380px;
+  height: 230px;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -78,38 +96,39 @@
   text-align: center;
   padding: 20px;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-.reaction-box.idle,
-.reaction-box.waiting {
-  background-color: #46484c;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+/* State Colors */
+.state-idle,
+.state-waiting {
+  background-color: #4a4a4a;
 }
 
-.reaction-box.ready {
-  background-color: #0b8a00;
-  box-shadow: 0 0 35px rgba(11, 138, 0, 0.75);
+.state-ready {
+  background-color: #008000;
+  box-shadow: 0 0 35px rgba(0, 200, 0, 0.65);
   transform: scale(1.03);
 }
 
-.reaction-box.passed {
-  background: linear-gradient(135deg, #0d6e32 0%, #16a34a 100%);
-  box-shadow: 0 0 35px rgba(34, 197, 94, 0.6);
+.state-passed {
+  background-color: #008000;
+  box-shadow: 0 0 35px rgba(0, 200, 0, 0.65);
 }
 
-.reaction-box.failed {
-  background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
-  box-shadow: 0 0 35px rgba(220, 38, 38, 0.7);
+.state-failed {
+  background-color: #b71c1c;
+  box-shadow: 0 0 35px rgba(244, 67, 54, 0.65);
 }
 
+/* Typography inside Box */
 .box-text {
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   font-weight: 600;
-  color: #e5e7eb;
+  margin: 0;
 }
 
-/* Result Styling */
 .result-content {
   display: flex;
   flex-direction: column;
@@ -119,83 +138,93 @@
 
 .result-content h2 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
 }
 
-.funny-quote {
-  font-style: normal;
+.quote {
   font-size: 0.95rem;
-  color: #fef08a;
+  color: #f1f1f1;
   margin: 4px 0;
 }
 
-.retry-hint {
-  font-size: 0.75rem;
-  opacity: 0.8;
-  margin-top: 6px;
+.time-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.9;
 }
 
-/* --- KEYFRAME ANIMATIONS --- */
+.sub-hint {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ================= ANIMATIONS ================= */
 
 .fade-in {
   animation: fadeIn 0.3s ease-out;
 }
+
+.pulse-text {
+  animation: pulse 1.2s infinite ease-in-out;
+}
+
+.pop-text {
+  font-size: 1.8rem;
+  font-weight: 800;
+  animation: popIn 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.bounce-in {
+  animation: bounceIn 0.5s cubic-bezier(0.36, 0, 0.66, -0.56) reverse, popIn 0.4s ease;
+}
+
+.shake-in {
+  animation: wobbleShake 0.55s ease-in-out;
+}
+
+/* Update height in your existing .reaction-box rule */
+.reaction-box {
+  width: 380px;
+  min-height: 260px;
+  /* keep the rest of your existing .reaction-box styles */
+}
+
+/* Highlighted Total Score pill on Game Over */
+.total-score-pill {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 200, 44, 0.5);
+  color: #ffc82c;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  margin: 2px 0;
+}
+
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Nervous heartbeat while waiting */
-.pulse-text {
-  animation: pulse 1s infinite ease-in-out;
-}
-
 @keyframes pulse {
-  0%, 100% { opacity: 0.6; transform: scale(0.98); }
-  50% { opacity: 1; transform: scale(1.04); }
-}
-
-/* Explosive pop when green appears */
-.pop-text {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #ffffff;
-  animation: popIn 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  0%, 100% { opacity: 0.65; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.03); }
 }
 
 @keyframes popIn {
-  0% { transform: scale(0.5); }
-  100% { transform: scale(1.1); }
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
-/* Victory bounce on pass */
-.bounce-in {
-  animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-@keyframes bounceIn {
-  0% { transform: scale(0.3); opacity: 0; }
-  70% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); }
-}
-
-/* Violent funny shake on fail */
-.shake-hard {
-  animation: shakeHard 0.45s ease-in-out;
-}
-
-@keyframes shakeHard {
-  0%, 100% { transform: translateX(0) rotate(0deg); }
+@keyframes wobbleShake {
+  0% { transform: translateX(0) rotate(0deg); }
   15% { transform: translateX(-12px) rotate(-3deg); }
-  30% { transform: translateX(12px) rotate(3deg); }
-  45% { transform: translateX(-10px) rotate(-2deg); }
-  60% { transform: translateX(10px) rotate(2deg); }
-  75% { transform: translateX(-5px) rotate(-1deg); }
-}
-
-/* Laughing emoji wiggle */
-@keyframes wiggle {
-  0% { transform: rotate(-10deg) scale(1); }
-  100% { transform: rotate(10deg) scale(1.15); }
+  30% { transform: translateX(10px) rotate(3deg); }
+  45% { transform: translateX(-8px) rotate(-2deg); }
+  60% { transform: translateX(6px) rotate(2deg); }
+  75% { transform: translateX(-4px) rotate(-1deg); }
+  100% { transform: translateX(0) rotate(0deg); }
 }

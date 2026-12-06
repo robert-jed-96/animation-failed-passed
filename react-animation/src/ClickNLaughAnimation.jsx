@@ -1,11 +1,12 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from "react";
 import LaughingEmoji from './LaughingEmoji.jsx';
 import CoolEmoji from './CoolEmoji.jsx';
 
-const DIFFICULTY_LIMITS = {
-  Easy: 450,   // Must react faster than 450ms
-  Medium: 300, // Must react faster than 300ms
-  Hard: 200,   // Must react faster than 200ms
+// Difficulty settings: wait time range (ms) and max allowed reaction time (ms)
+const LEVELS = {
+  Easy: { minWait: 1500, maxWait: 3000, maxReact: 1000, multiplier: 1 },
+  Medium: { minWait: 1500, maxWait: 4000, maxReact: 550, multiplier: 2 },
+  Hard: { minWait: 1000, maxWait: 5000, maxReact: 320, multiplier: 3 },
 };
 
 const PASS_QUOTES = [
@@ -29,19 +30,21 @@ const FAIL_SLOW_QUOTES = [
   "Loading your reflexes... 99%... Error! 🐌"
 ];
 
-export default function ClickNLaughAnimation() {
-  // States: 'menu' | 'idle' | 'waiting' | 'ready' | 'passed' | 'failed'
-  const [gameState, setGameState] = useState('menu');
-  const [difficulty, setDifficulty] = useState('Medium');
+export default function ReactionGame() {
+  // Game states: 'menu' | 'idle' | 'waiting' | 'ready' | 'passed' | 'failed'
+  const [gameState, setGameState] = useState("menu");
+  const [difficulty, setDifficulty] = useState(null);
+  const [score, setScore] = useState(0);
+  const [finalScore, setFinalScore] = useState(0);
   const [reactionTime, setReactionTime] = useState(null);
-  const [quote, setQuote] = useState('');
-  const [failReason, setFailReason] = useState(''); // 'early' or 'slow'
+  const [quote, setQuote] = useState("");
+  const [failReason, setFailReason] = useState("");
 
   const timerRef = useRef(null);
-  const startTimeRef = useRef(null);
+  const startTimeRef = useRef(0);
 
-  // Synthesized funny "Ha-Ha-Ha" laugh using Web Audio API (no external audio file needed!)
-  const playFunnyLaugh = () => {
+  // Synthesize a playful "Ha-ha-ha!" laugh using Web Audio API
+  const playLaughSound = () => {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
@@ -50,144 +53,164 @@ export default function ClickNLaughAnimation() {
       notes.forEach((freq, index) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sawtooth'; // Cartoony/comedic tone
+        osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, ctx.currentTime + index * 0.14);
 
-        gain.gain.setValueAtTime(0.15, ctx.currentTime + index * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + index * 0.14 + 0.12);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime + index * 0.14);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          ctx.currentTime + index * 0.14 + 0.12
+        );
 
         osc.connect(gain);
         gain.connect(ctx.destination);
-
         osc.start(ctx.currentTime + index * 0.14);
         osc.stop(ctx.currentTime + index * 0.14 + 0.13);
       });
     } catch (e) {
-      console.log("Audio blocked by browser policy until interaction.");
+      console.log("Audio blocked by browser until user interacts.");
     }
   };
 
   const getRandomQuote = (list) => list[Math.floor(Math.random() * list.length)];
 
-  const selectDifficulty = (level) => {
-    setDifficulty(level);
-    setGameState('idle');
+  const selectLevel = (levelName) => {
+    setDifficulty(levelName);
+    setScore(0);
+    setFinalScore(0);
+    setGameState("idle");
   };
 
-  const startWaiting = () => {
-    setGameState('waiting');
-    const randomDelay = Math.floor(Math.random() * 3000) + 1500; // 1.5s to 4.5s
+  const startRound = () => {
+    setGameState("waiting");
+    setReactionTime(null);
+    const { minWait, maxWait } = LEVELS[difficulty];
+    const randomDelay = Math.floor(Math.random() * (maxWait - minWait + 1)) + minWait;
 
     timerRef.current = setTimeout(() => {
-      setGameState('ready');
-      startTimeRef.current = Date.now();
+      setGameState("ready");
+      startTimeRef.current = performance.now();
     }, randomDelay);
   };
 
-  const handleBoxClick = () => {
-    if (gameState === 'idle') {
-      startWaiting();
-    } else if (gameState === 'waiting') {
-      // Clicked too early!
-      clearTimeout(timerRef.current);
-      setFailReason('early');
-      setQuote(getRandomQuote(FAIL_EARLY_QUOTES));
-      setGameState('failed');
-      playFunnyLaugh();
-    } else if (gameState === 'ready') {
-      // Valid click - check speed against difficulty
-      const timeTaken = Date.now() - startTimeRef.current;
-      setReactionTime(timeTaken);
+  const triggerGameOver = (reason, quoteList) => {
+    setFinalScore(score); // Save streak score to display on Game Over
+    setScore(0); // Reset active score to 0
+    setFailReason(reason);
+    setQuote(getRandomQuote(quoteList));
+    setGameState("failed");
+    playLaughSound();
+  };
 
-      if (timeTaken <= DIFFICULTY_LIMITS[difficulty]) {
+  const handleBoxClick = () => {
+    if (gameState === "idle") {
+      startRound();
+    } else if (gameState === "waiting") {
+      clearTimeout(timerRef.current);
+      triggerGameOver("TOO EARLY!", FAIL_EARLY_QUOTES);
+    } else if (gameState === "ready") {
+      const elapsed = Math.round(performance.now() - startTimeRef.current);
+      const { maxReact, multiplier } = LEVELS[difficulty];
+      setReactionTime(elapsed);
+
+      if (elapsed <= maxReact) {
+        const earnedPoints = Math.max(10, Math.round((maxReact - elapsed) * 0.5 * multiplier));
+        setScore((prev) => prev + earnedPoints);
         setQuote(getRandomQuote(PASS_QUOTES));
-        setGameState('passed');
+        setGameState("passed");
       } else {
-        setFailReason('slow');
-        setQuote(getRandomQuote(FAIL_SLOW_QUOTES));
-        setGameState('failed');
-        playFunnyLaugh();
+        triggerGameOver(`TOO SLOW! (Limit: ${maxReact}ms)`, FAIL_SLOW_QUOTES);
       }
-    } else if (gameState === 'passed' || gameState === 'failed') {
-      // Click box again to retry immediately
-      startWaiting();
+    } else if (gameState === "passed" || gameState === "failed") {
+      startRound();
     }
   };
 
-  const goBack = () => {
+  const handleGoBack = () => {
     clearTimeout(timerRef.current);
-    setGameState('menu');
-    setReactionTime(null);
+    setScore(0);
+    setFinalScore(0);
+    setGameState("menu");
+    setDifficulty(null);
   };
+
+  useEffect(() => {
+    return () => clearTimeout(timerRef.current);
+  }, []);
 
   return (
     <div className="game-container">
-      {gameState === 'menu' ? (
+      {/* Top Score & Difficulty HUD */}
+      {gameState !== "menu" && (
+        <div className="hud">
+          <span>Level: <strong>{difficulty}</strong></span>
+          <span>Score: <strong className="score-badge">{score} pts</strong></span>
+        </div>
+      )}
+
+      {/* SCREEN 1: Difficulty Selection */}
+      {gameState === "menu" ? (
         <div className="menu-screen fade-in">
           <h1 className="title">Select your level</h1>
-          <div className="button-group">
-            {Object.keys(DIFFICULTY_LIMITS).map((level) => (
+          <div className="button-stack">
+            {Object.keys(LEVELS).map((lvl) => (
               <button
-                key={level}
-                className="gold-btn"
-                onClick={() => selectDifficulty(level)}
+                key={lvl}
+                className="glow-btn"
+                onClick={() => selectLevel(lvl)}
               >
-                {level}
+                {lvl}
               </button>
             ))}
           </div>
         </div>
       ) : (
+        /* SCREENS 2, 3, 4 & RESULTS */
         <div className="play-screen fade-in">
-          <p className="level-badge">
-            Level: {difficulty} (Target: &lt;{DIFFICULTY_LIMITS[difficulty]}ms)
-          </p>
-
-          {/* Main Interactive Reaction Box */}
           <div
-            className={`reaction-box ${gameState}`}
+            className={`reaction-box state-${gameState}`}
             onClick={handleBoxClick}
           >
-            {gameState === 'idle' && (
-              <span className="box-text">Click to start</span>
+            {gameState === "idle" && (
+              <p className="box-text">Click to start</p>
             )}
 
-            {gameState === 'waiting' && (
-              <span className="box-text pulse-text">Wait for green...</span>
+            {gameState === "waiting" && (
+              <p className="box-text pulse-text">Wait for green...</p>
             )}
 
-            {gameState === 'ready' && (
-              <span className="box-text pop-text">CLICK NOW!</span>
+            {gameState === "ready" && (
+              <p className="box-text pop-text">CLICK NOW!</p>
             )}
 
-            {gameState === 'passed' && (
+            {gameState === "passed" && (
               <div className="result-content bounce-in">
-                <div>
+                <span>
                   <CoolEmoji />
-                </div>
+                </span>
                 <h2>PASSED! ({reactionTime} ms)</h2>
-                <p className="funny-quote">"{quote}"</p>
-                <span className="retry-hint">Click box to play again</span>
+                <p className="quote">"{quote}"</p>
+                <span className="sub-hint">Click box to continue</span>
               </div>
             )}
 
-            {gameState === 'failed' && (
-              <div className="result-content shake-hard">
-                <div>
+            {gameState === "failed" && (
+              <div className="result-content shake-in">
+                <span>
                   <LaughingEmoji />
+                </span>
+                <h2>{failReason}</h2>
+                <div className="total-score-pill">
+                  Total score: <strong>{finalScore} pts</strong>
                 </div>
-                <h2>
-                  {failReason === 'early'
-                    ? 'TOO EARLY!'
-                    : `TOO SLOW! (${reactionTime} ms)`}
-                </h2>
-                <p className="funny-quote">"{quote}"</p>
-                <span className="retry-hint">Click box to redeem yourself</span>
+                {reactionTime && <p className="time-sub">Your time: {reactionTime} ms</p>}
+                <p className="quote">"{quote}"</p>
+                <span className="sub-hint">Click box to play again</span>
               </div>
             )}
           </div>
 
-          <button className="gold-btn back-btn" onClick={goBack}>
+          <button className="glow-btn go-back-btn" onClick={handleGoBack}>
             Go Back
           </button>
         </div>
